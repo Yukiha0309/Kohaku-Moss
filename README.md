@@ -2,6 +2,8 @@
 
 在 Windows 上训练 MOSS-Image LoRA。选好图集和模型，就能估算训练量、预览各轮采样，随时查看进度和预计完成时间。支持浅色与深色主题。
 
+**项目维护**　[Yukiha0309](https://github.com/Yukiha0309)　 ·　 **AI 辅助开发**　OpenAI [ChatGPT](https://chatgpt.com/) 与 [Codex](https://openai.com/codex/)
+
 **[下载 Windows 主包 · 2.3.0](https://github.com/Yukiha0309/Kohaku-Moss/releases/download/kohaku-v2.3.0/Kohaku-Moss-2.3.0-Windows-x64.zip)**　·　[所有版本](https://github.com/Yukiha0309/Kohaku-Moss/releases)　·　[使用说明](launcher/README.md)　·　[更新与回滚](launcher/更新说明.md)
 
 ![琥珀炉新手模式，展示四种训练方案、训练量估算、GPU 驻留规划和出图间隔](launcher/assets/training.png)
@@ -43,6 +45,6 @@
 
 ## 项目来源与开发
 
-本项目由 [Yukiha0309](https://github.com/Yukiha0309) 独立维护。训练核心来自 [KohakuBlueleaf/KohakuMossTrainer](https://github.com/KohakuBlueleaf/KohakuMossTrainer/tree/78416a26f947ea075feb1c4d48db5f069d515c02)，保留了[上游介绍](UPSTREAM.md)与 [KohakuMoss License](LICENSE)。桌面工作台、安装、更新及训练扩展位于 `launcher/`，部分兼容模块位于 `frontend/`。第三方组件和模型各自适用其原有许可。
+琥珀炉是独立维护的第三方桌面应用。训练核心来自 [KohakuBlueleaf/KohakuMossTrainer](https://github.com/KohakuBlueleaf/KohakuMossTrainer/tree/78416a26f947ea075feb1c4d48db5f069d515c02)，保留了[上游介绍](UPSTREAM.md)与 [KohakuMoss License](LICENSE)。桌面工作台、安装、更新及训练扩展位于 `launcher/`，部分兼容模块位于 `frontend/`。第三方组件和模型各自适用其原有许可。
 
 [开发与构建](launcher/BUILD.md)　·　[发布兼容更新](launcher/更新说明.md)　·　[反馈问题](https://github.com/Yukiha0309/Kohaku-Moss/issues)
