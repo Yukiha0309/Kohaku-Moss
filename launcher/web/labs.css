@@ -1,0 +1,359 @@
+.labTabs {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.precisionMap {
+  display: grid;
+  grid-template-columns: 51px repeat(var(--depth), minmax(0, 1fr));
+  gap: 4px 3px;
+  align-items: center;
+  color: var(--sub);
+  font:
+    600 12px 'Segoe UI',
+    sans-serif;
+}
+.precisionMap i {
+  display: block;
+  background: var(--line);
+  border-radius: 3px;
+  height: 17px;
+}
+.precisionMap i.dense {
+  background: var(--teal);
+}
+.precisionMap i.grad16 {
+  background: var(--warm);
+}
+.refinePlan {
+  display: grid;
+  gap: 10px;
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: var(--soft);
+}
+.refinePlan strong {
+  color: var(--sub);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.refinePlan strong:last-child {
+  color: var(--accent);
+}
+.refinePlan .phaseBar {
+  height: 8px;
+  border-radius: 6px;
+  background: linear-gradient(to right, var(--dim) var(--part), var(--teal) var(--part));
+}
+.precisionMap i:hover {
+  outline: 2px solid var(--ink);
+}
+.sensitivity {
+  max-height: 265px;
+  overflow: auto;
+}
+.sensitivity th {
+  position: sticky;
+  top: 0;
+  background: var(--soft);
+}
+#planView {
+  scroll-margin-top: 68px;
+}
+.precisionMap {
+  scroll-margin-top: 108px;
+}
+.labTabs button {
+  padding-inline: 16px;
+}
+.labHint {
+  display: block;
+  line-height: 1.75;
+  color: var(--muted);
+  font-size: 12px;
+}
+.labStat,
+.dataStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.dataStats {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.dataStats button {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  padding: 18px 21px;
+  gap: 7px;
+  height: auto;
+  text-align: left;
+  background: var(--paper);
+  color: var(--ink);
+}
+.dataStats button:hover,
+.shot:hover {
+  border-color: var(--accent);
+}
+.dataStats strong {
+  font: 700 26px 'Segoe UI';
+  letter-spacing: -1px;
+}
+.dataStats button:first-child {
+  background: var(--pale);
+  color: var(--accent);
+}
+.rankBars {
+  display: flex;
+  align-items: flex-end;
+  height: 70px;
+  gap: 3px;
+  margin-top: 15px;
+}
+.rankBars i {
+  background: var(--teal);
+  border-radius: 3px 3px 0 0;
+  flex: 1;
+}
+.rankBars i:hover {
+  background: var(--warm);
+}
+.distRow {
+  display: grid;
+  grid-template-columns: 64px minmax(45px, 1fr) 44px;
+  gap: 12px;
+  width: 100%;
+  align-items: center;
+  min-height: 30px;
+  color: var(--sub);
+  background: none;
+  font-size: 13px;
+  text-align: left;
+  padding: 0 2px;
+}
+.distRow b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.distRow .track {
+  margin: 0;
+  height: 8px;
+}
+.colors {
+  overflow: hidden;
+  border-radius: 7px;
+  display: flex;
+  gap: 2px;
+}
+.colors button {
+  height: 47px;
+  min-width: 2px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+}
+.colors button:hover {
+  filter: brightness(1.3);
+}
+.swatches,
+.cloud {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.swatches button,
+.cloud button {
+  display: flex;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--soft);
+  color: var(--sub);
+  align-items: center;
+  font-size: 12px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.swatches button:hover,
+.cloud button:hover,
+button.distRow:hover {
+  background: var(--pale);
+  color: var(--accent);
+}
+.swatches i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.cloud b {
+  color: var(--accent);
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  gap: 14px;
+}
+.shot {
+  overflow: hidden;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  min-width: 0;
+  background: var(--paper);
+}
+.shot > button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: 163px;
+  object-fit: contain;
+  background: var(--soft);
+}
+.shot b,
+.shot small {
+  display: block;
+  padding: 10px 12px 0;
+  font-size: 12px;
+}
+.shot small {
+  padding-top: 4px;
+}
+.shot > .row {
+  gap: 4px;
+  padding: 7px 12px 11px;
+}
+.shot .link {
+  padding: 0;
+  font-size: 12px;
+}
+#mq {
+  width: auto;
+  min-width: 140px;
+}
+#mf {
+  width: auto;
+  max-width: 210px;
+}
+#reportInput {
+  display: none;
+}
+.labIntro {
+  align-items: end;
+}
+.labIntro small {
+  line-height: 1.7;
+  padding-bottom: 3px;
+}
+.flowTable {
+  overflow: auto;
+}
+.flowTable table {
+  min-width: 500px;
+}
+.flowTable .track {
+  margin-top: 7px;
+  height: 4px;
+}
+.evalBox {
+  margin-top: 16px;
+}
+.evalBox summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+  font-size: 13px;
+}
+#compareKey {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+@media (max-height: 820px) {
+  .brand {
+    height: 70px;
+  }
+  .navlabel {
+    margin-top: 10px;
+  }
+  .nav {
+    height: 39px;
+    min-height: 34px;
+  }
+  .foot {
+    padding-top: 9px;
+  }
+}
+@media (max-height: 685px) {
+  .brand {
+    height: 59px;
+  }
+  .navlabel {
+    margin: 7px 14px;
+  }
+  .nav {
+    height: 33px;
+    min-height: 30px;
+    margin: 1px 0;
+  }
+  .foot {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 1010px) {
+  .labTabs button {
+    padding-inline: 10px;
+  }
+  .dataStats button {
+    padding: 13px;
+  }
+  .dataStats,
+  .labStat {
+    gap: 8px;
+  }
+  .shot img {
+    height: 135px;
+  }
+}
+
+.grid.studioFields {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 1050px) {
+  .grid.studioFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.engineGroup {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.engineNotes {
+  border-left: 3px solid var(--teal);
+  padding: 5px 14px;
+  background: var(--soft);
+  border-radius: 0 8px 8px 0;
+  display: grid;
+  row-gap: 4px;
+}
+.runtimeReport {
+  padding-top: 8px;
+  min-width: 0;
+}
+.runtimeTiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 12px;
+}
+.runtimeTiles > div {
+  border-radius: 10px;
+  background: var(--soft);
+  padding: 12px 14px;
+}

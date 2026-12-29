@@ -1,0 +1,642 @@
+/* The two themes share all layout and text. */
+.kgTrain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(308px, 26vw, 375px);
+  align-items: start;
+  gap: 17px;
+}
+.kgForm {
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+}
+.kgForm > * {
+  min-width: 0;
+}
+.kgAside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  position: sticky;
+  top: var(--kgTop, 66px);
+  min-width: 0;
+}
+.kgCard,
+.kgGallery {
+  padding: 18px 20px;
+  min-width: 0;
+}
+.kgCard,
+.kgCounts,
+.kgGallery,
+#kgDialog {
+  font-variant-numeric: tabular-nums;
+}
+.kgHead,
+.kgHead h2,
+.kgNumber,
+.kgSlotLine,
+.kgDevice,
+.kgLegend,
+.kgLegend span,
+.kgButtons,
+.kgTools,
+.kgPick,
+.kgCaption,
+.kgPager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.kgHead,
+.kgNumber,
+.kgSlotLine,
+.kgLegend,
+.kgDevice,
+.kgCaption {
+  justify-content: space-between;
+}
+.kgHead h2 {
+  font-size: 16px;
+  line-height: 1.4;
+}
+.kgHead h2 svg {
+  color: var(--accent);
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.kgHead h2 small {
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 3px;
+}
+.kgHead .icon {
+  height: 26px;
+  width: 27px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.kgHead .icon:hover {
+  background: var(--soft);
+  color: var(--accent);
+}
+.kgHead .icon svg {
+  width: 16px;
+  height: 16px;
+}
+.kgAside .kgCard {
+  padding: 15px 18px;
+}
+.kgAside .link {
+  font-size: 12px;
+  padding: 2px;
+  height: auto;
+}
+.kgNumber {
+  margin: 10px 0 13px;
+}
+.kgNumber strong {
+  display: block;
+  color: var(--accent);
+  font-size: 34px;
+  letter-spacing: -1px;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+.kgNumber strong small,
+.kgSlotLine strong small {
+  color: var(--sub);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.kgNumber .btn {
+  padding: 0 11px;
+  font-size: 12px;
+  gap: 6px;
+  height: 34px;
+}
+.kgNumber .btn svg {
+  width: 15px;
+}
+.kgCounts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-items: start;
+  border-top: 1px solid var(--line);
+  padding-top: 11px;
+}
+.kgCounts b,
+.kgCounts small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.kgCounts b {
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 620;
+  margin-top: 2px;
+}
+.kgHint,
+.kgEmpty,
+.kgEstimate,
+.kgAbout,
+.kgTiming,
+.kgHelp {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 7px 0 0;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.kgEstimate {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 10px;
+  color: var(--sub);
+}
+.kgEstimate b {
+  font-weight: 600;
+}
+.kgEstimate .spread {
+  min-height: 21px;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.kgEstimate + .kgHint {
+  margin-top: 2px;
+}
+.kgHint:empty,
+.kgTiming:empty {
+  display: none;
+}
+.kgEmpty {
+  background: var(--soft);
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.kgAbout {
+  margin-top: 3px;
+}
+.kgAbout summary {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--accent);
+  cursor: pointer;
+}
+.kgAbout p {
+  margin: 6px 0 0;
+}
+.kgDevice {
+  margin: 9px 0 6px;
+}
+.kgDevice span {
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 500;
+}
+.kgDevice small {
+  white-space: nowrap;
+}
+.kgSlotLine {
+  margin-bottom: 5px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.kgSlotLine strong {
+  font-size: 21px;
+  color: var(--accent);
+  font-weight: 640;
+}
+.kgSlotLine small {
+  font-size: 15px;
+}
+.kgBar {
+  display: flex;
+  height: 17px;
+  gap: 2px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.kgBar i {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.kgBar i:hover {
+  filter: brightness(1.2);
+}
+.kgSeg0 {
+  background: var(--teal);
+}
+.kgSeg1 {
+  background: #e5a54b;
+}
+.kgSeg2 {
+  background: #dfe8e9;
+}
+.dark .kgSeg2 {
+  background: #394c54;
+}
+.kgLegend {
+  margin-top: 10px;
+  color: var(--sub);
+  font-size: 12px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.kgLegend span {
+  gap: 5px;
+}
+.kgLegend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.kgLegend b {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 13px;
+}
+.kgSampleRate,
+.kgOff {
+  margin-top: 8px;
+  color: var(--sub);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.kgSampleRate b {
+  font-size: 21px;
+  color: var(--accent);
+}
+.kgSampleRate + .kgHint {
+  margin-top: 4px;
+}
+.kgCurve {
+  display: block;
+  width: 100%;
+  height: 76px;
+  color: var(--teal);
+  margin: 14px 0 6px;
+}
+.kgTrain[data-section='sample'] #kgSample,
+.kgTrain[data-section='memory'] #kgGPU {
+  order: -1;
+}
+.kgCard .caution,
+.kgGallery .caution {
+  color: var(--warm);
+}
+.kgButtons {
+  justify-content: flex-end;
+}
+#kgSuggestion {
+  padding: 16px;
+  border-radius: 11px;
+  background: var(--soft);
+  margin: 14px 0 20px;
+  color: var(--sub);
+  font-size: 14px;
+  min-height: 100px;
+}
+#kgSuggestion b {
+  color: var(--accent);
+  font-size: 21px;
+}
+#kgSuggestion p {
+  font-size: 13px;
+  margin: 5px 0 0;
+}
+.kgRunRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+.kgRunRow .kgHead {
+  margin-bottom: 15px;
+}
+.kgRunStats .kgCounts {
+  padding: 0;
+  border: none;
+  margin-top: 14px;
+}
+.kgRunStats .kgCounts b {
+  font-size: 20px;
+}
+.kgRunStats .kgHead {
+  flex-wrap: wrap;
+}
+.kgGallery {
+  scroll-margin-block-start: 8px;
+}
+.kgGallery .kgHead,
+.kgGallery .kgHead h2,
+.kgTools {
+  flex-wrap: wrap;
+}
+.kgGallery .kgHead h2 {
+  font-size: 17px;
+}
+.kgGallery .kgHead .row {
+  gap: 8px;
+}
+.kgTiming,
+.kgHelp {
+  font-size: 13px;
+  margin-top: 5px;
+}
+.kgTools {
+  margin: 12px 0 14px;
+  gap: 10px;
+}
+.kgTools .tabs button {
+  font-size: 13px;
+  padding-inline: 12px;
+}
+.kgTools .link,
+.kgHead .link {
+  font-size: 13px;
+  gap: 5px;
+  padding: 0 4px;
+}
+.kgPick {
+  gap: 4px;
+}
+.kgPick .icon {
+  width: 30px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.kgPick .icon svg {
+  height: 16px;
+  width: 16px;
+}
+#kgRound,
+#kgCompare {
+  height: 33px;
+  font-size: 13px;
+  width: auto;
+  max-width: 210px;
+  padding-inline: 8px;
+}
+#kgCompare {
+  max-width: min(320px, 100%);
+  flex: 1 1 170px;
+}
+.kgPhotos {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.kgThumb {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  min-width: 0;
+  text-align: left;
+  cursor: zoom-in;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.kgThumb:hover,
+.kgThumb:focus-visible {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px var(--pale);
+}
+.kgFrame {
+  width: 100%;
+  height: clamp(154px, 16.5vw, 250px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 12px;
+}
+.kgFrame img {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.kgFrame:has(img) {
+  grid-template: 100% / 100%;
+}
+.kgThumb:only-child .kgFrame {
+  height: clamp(245px, 36vh, 415px);
+}
+.kgCaption {
+  font-size: 13px;
+  padding: 10px 11px;
+  flex-wrap: wrap;
+  row-gap: 2px;
+  white-space: normal;
+}
+.kgCaption small {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.kgThumb:has(.kgPrompt) .kgCaption {
+  padding-bottom: 3px;
+}
+.kgPrompt {
+  padding: 0 11px 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.kgPager {
+  justify-content: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+#kgViewer {
+  width: min(1250px, 94vw);
+  height: min(1050px, 92vh);
+  max-height: 94vh;
+  padding: 0;
+  overflow: hidden;
+}
+#kgViewer::backdrop {
+  background: #020c12b9;
+}
+.kgViewBody {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.kgViewBody .kgHead {
+  padding: 12px 18px;
+  flex-wrap: wrap;
+}
+.kgViewBody .kgHead .btn {
+  height: 32px;
+  font-size: 13px;
+}
+.kgCanvas {
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  background: #101619;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.kgNav {
+  position: absolute;
+  left: 13px;
+  top: calc(50% - 20px);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: white;
+  background: #122329b8;
+  z-index: 2;
+  border: 1px solid #ffffff40;
+}
+.kgNav:last-child {
+  left: auto;
+  right: 13px;
+}
+.kgNav:disabled {
+  opacity: 0.23;
+}
+.kgNav:not(:disabled):hover {
+  color: white;
+  background: #087e71;
+}
+#kgImage {
+  height: 100%;
+  width: 100%;
+  overflow: auto;
+  display: flex;
+  color: #c6d2d5;
+}
+#kgImage span {
+  margin: auto;
+}
+#kgImage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+#kgImage.zoomed img {
+  height: auto;
+  width: auto;
+  min-height: 140%;
+  min-width: 140%;
+  object-fit: contain;
+  cursor: zoom-out;
+  flex: none;
+}
+.kgMeta {
+  padding: 13px 21px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  user-select: text;
+}
+.kgMeta p {
+  margin: 5px auto 0;
+  line-height: 1.65;
+  font-size: 14px;
+  max-height: 11vh;
+  color: var(--ink);
+}
+@container (max-width: 580px) {
+  .kgForm .grid.cols3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kgForm .pad {
+    padding: 16px;
+  }
+  .kgForm .grid {
+    gap: 12px;
+  }
+}
+@media (max-height: 805px) {
+  .kgAside {
+    position: static;
+    gap: 12px;
+  }
+  .kgAside .kgCard {
+    padding: 13px 15px;
+  }
+  .kgNumber {
+    margin-block: 6px 9px;
+  }
+  .kgCounts {
+    padding-top: 8px;
+  }
+}
+@media (max-width: 1180px) {
+  .kgTrain {
+    grid-template-columns: minmax(0, 1fr) 291px;
+    gap: 13px;
+  }
+  .kgAside .kgCard,
+  .kgRunRow .kgCard {
+    padding: 14px 15px;
+  }
+  .kgCounts {
+    gap: 3px;
+  }
+  .kgLegend {
+    gap: 3px;
+  }
+  .kgLegend span {
+    gap: 4px;
+  }
+  .kgRunRow {
+    gap: 13px;
+  }
+}
+@media (max-width: 1030px) {
+  .kgPhotos {
+    grid-template-columns: repeat(min(2, var(--cols)), minmax(0, 1fr));
+  }
+  .kgFrame {
+    height: 205px;
+  }
+  .kgTrain .field {
+    font-size: 12px;
+  }
+}
+@media (max-width: 882px) {
+  .kgTrain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kgAside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    position: static;
+    order: -1;
+  }
+  .kgAside #kgSample {
+    grid-column: 1/-1;
+    order: 1;
+  }
+  .kgRunRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 690px) {
+  .kgAside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kgGallery {
+    padding: 14px;
+  }
+}

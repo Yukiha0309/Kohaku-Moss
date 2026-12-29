@@ -1,0 +1,54 @@
+# working areas (local only)
+plans/
+STATE.md
+CLAUDE.local.md
+internal/
+out/
+runs/
+ref/
+.claude/
+configs/user/
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+/build/
+/dist/
+.venv/
+.venv-*/
+/.km/
+/launcher/runtime/
+/launcher/update-source.json
+/launcher/bin/
+/frontend/desktop_appearance.json
+/frontend/desktop_settings.json
+/frontend/desktop_user_presets.json
+/frontend/*.log
+/frontend/*.bak*
+/KohakuMossTrainer-Desktop-UI*.zip
+/琥珀炉*.exe
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# kernel / tuning caches
+.cache/
+*.tune.json
+
+# weights and data
+*.safetensors
+*.ckpt
+*.pt
+*.db
+*.db-wal
+*.db-shm
+
+# Native build output and local recovery tools
+/launcher/kohaku.ico
+/kohaku.ico
+/KohakuTest.exe
+/Kohaku-Moss-*.zip
+/launcher/*.log

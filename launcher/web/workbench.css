@@ -1,0 +1,209 @@
+.workModes button {
+  min-width: 88px;
+}
+.workBar b {
+  font-size: 16px;
+}
+.workStrategy,
+.workForm,
+.workOptimizer,
+.workSettings,
+.workRelease,
+.workAbout {
+  min-width: 0;
+}
+.workChoices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 14px;
+}
+.workChoice {
+  padding: 13px 10px;
+  gap: 5px;
+  background: var(--soft);
+}
+.workChoice .row {
+  gap: 6px;
+}
+.workChoice b {
+  font-size: 14px;
+}
+.workChoice svg,
+.workOptimizer svg,
+.workChoice.active b {
+  color: var(--accent);
+}
+.workChoice small {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.workChoice.active {
+  outline: 1px solid var(--teal);
+  outline-offset: -2px;
+}
+.workForm p,
+.workStrategy p,
+.workOptimizer p,
+.workAbout p,
+.workRelease p {
+  color: var(--sub);
+  line-height: 1.75;
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+.workSummary {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.workStrategy .note,
+.workRelease .note,
+.workNew {
+  margin-top: 14px;
+}
+.workExtra {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.workExtra summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+.workExtra .grid {
+  margin-top: 14px;
+}
+.workForm > .spread {
+  margin-bottom: 16px;
+}
+.workForm > .spread h2 {
+  margin: 0;
+}
+.workAbout {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(108deg, var(--paper) 35%, var(--pale) 135%);
+}
+.workMark {
+  display: flex;
+  flex: 0 0 64px;
+}
+.workMark svg {
+  width: 64px;
+  height: 64px;
+}
+.workAbout h2 {
+  font-size: 21px;
+}
+.workAbout h2 span {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--sub);
+}
+.workAbout p {
+  margin: 6px 0 8px;
+  font-size: 14px;
+}
+.workSettings small,
+.workAbout small,
+.workRelease small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.workSettings > .row,
+.workSource {
+  align-items: end;
+  flex-wrap: wrap;
+}
+.workSettings > .row .field,
+.workSource .field {
+  flex: 1 1 260px;
+}
+.workSettings > .row button,
+.workSource button {
+  min-height: 40px;
+}
+.workSettings .tabs button {
+  gap: 7px;
+  display: flex;
+  align-items: center;
+}
+.workSettings .path {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.workSource {
+  margin: 15px 0 8px;
+}
+.workRelease p {
+  margin-top: 6px;
+}
+.workNew {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 16px;
+}
+.workNotes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 175px;
+  overflow: auto;
+  font-size: 13px;
+  color: var(--sub);
+  margin-top: 12px;
+  user-select: text;
+}
+select:disabled {
+  color: var(--muted);
+  cursor: help;
+  opacity: 0.8;
+}
+@container (max-width: 556px) {
+  .workChoices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .workChoice {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+@container (max-width: 480px) {
+  .workChoice {
+    flex-direction: column;
+    align-items: start;
+  }
+  .workForm .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 880px) {
+  .workModes button {
+    min-width: 60px;
+  }
+  .workAbout {
+    align-items: start;
+    gap: 14px;
+  }
+  .workMark,
+  .workMark svg {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+}
+#workbenchBadge:empty { display:none; }
+.updateBadge { background:var(--pale); color:var(--accent); padding:6px 12px; border-radius:20px; font-size:13px; gap:6px; }
+.updateBadge:hover { box-shadow:inset 0 0 0 1px var(--teal); }
+.kmChannel { margin:16px 0; }
+.kmChannel b { overflow-wrap:anywhere; }
+.kmAutoLine { justify-content:flex-start; }
+.kmAutoLine .link { margin-left:auto; }
+.kmAuto { font-size:13px; font-weight:500; color:var(--ink); display:flex; gap:9px; background:none; padding:4px 0; }
+.kmAuto i { width:32px; height:18px; border-radius:20px; padding:3px; background:var(--dim); display:flex; }
+.kmAuto i::before { content:''; width:12px; height:12px; border-radius:50%; background:var(--paper); }
+.kmAuto[aria-checked="true"] i { background:var(--teal); justify-content:flex-end; }
