@@ -58,6 +58,15 @@ EXTRAS = dict(
     error_limit="4",
 )
 FIELDS = set(presets.FIXED_8GB) | set(EXTRAS)
+PAIR = "kohaku_pair"
+
+
+def optimizer_choices():
+    # The settings worker runs without torch. The training worker imports the factory.
+    choices = list(presets.OPTIMIZERS)
+    if Path(__file__).with_name("kohaku_pair.py").is_file() and PAIR not in choices:
+        choices.append(PAIR)
+    return choices
 
 
 def defaults(values=None):
@@ -75,6 +84,13 @@ def settings():
     saved = read(PROFILE).get("form")
     legacy = read(backend.SETTINGS).get("form", {})
     v = defaults(saved or legacy)
+    if (
+        saved
+        and saved.get("pair_demo") is True
+        and v["algorithm"] == "lora"
+        and PAIR in optimizer_choices()
+    ):
+        v["optimizer"] = PAIR
     if not v["weights"]:
         models = read(ROOT / ".km" / "models.json")
         variant = str(models.get("model", "")).split("-")[0]
@@ -105,6 +121,10 @@ def save_profile(v):
     previous = {x for x in data.get("outputs", []) if isinstance(x, str)}
     if v["output"]:
         previous.add(str(Path(v["output"]).expanduser().resolve()))
+    # The unmodified 2.3.0 launcher ignores this demo-only field. The job
+    # request and pause ticket still record the real optimizer name.
+    if v.get("optimizer") == PAIR:
+        v = dict(v, optimizer="adamw", pair_demo=True)
     write(PROFILE, dict(form=v, outputs=sorted(previous)))
 
 
@@ -113,12 +133,24 @@ def config(v):
     # Use the same streaming layout there without querying available VRAM.
     if v["slot_plan"] in engine_plus.DYNAMIC:
         v = dict(v, stream_override="ring")
-    cfg, path = backend.build_config(v)
+    pair = v["optimizer"] == PAIR
+    if pair:
+        if PAIR not in optimizer_choices():
+            raise ValueError("Kohaku Pair 组件缺失，请修复程序或改用 AdamW。")
+        if v["algorithm"] != "lora":
+            raise ValueError("Kohaku Pair 仅适用于标准 LoRA。")
+        if v["step_sync"] != "step":
+            raise ValueError("Kohaku Pair 需要将优化器同步设为逐步同步。")
+    # The compatibility form only knows upstream names. Never let arbitrary
+    # dotted paths from a desktop profile reach the trainer's plugin loader.
+    cfg, path = backend.build_config(dict(v, optimizer="adamw") if pair else v)
+    if pair:
+        cfg["OPTIMIZER"] = "kohaku_pair.build"
     # Only standard AdamW can stream its state. Other optimizers own their
     # GPU state, even with low-memory profiles and ring-loaded model blocks.
     if v["optimizer"] != "adamw":
         cfg.setdefault("MEMORY_OVERRIDES", {})["optim_state"] = "gpu"
-        if v["optimizer"] == "muon":
+        if v["optimizer"] in ("muon", PAIR):
             # The low/minimal presets assume per-parameter fused AdamW steps.
             cfg["MEMORY_OVERRIDES"]["fused_step"] = False
     ratio = v.get("loraplus_ratio", "1")

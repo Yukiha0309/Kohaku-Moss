@@ -69,6 +69,7 @@ BACKEND = (
     "backward_mm",
     "backward_attn",
     "engine_plus",
+    "kohaku_pair",
     "feedback_lr",
     "attention_reuse",
     "live_memory",

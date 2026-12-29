@@ -67,7 +67,7 @@ function stub() {
           },
           runs: [],
           packages: {},
-          optimizers: ['adamw', 'adamw16', 'adamw8bit', 'adamw8bit_kernel', 'muon'],
+          optimizers: ['adamw', 'adamw16', 'adamw8bit', 'adamw8bit_kernel', 'muon', 'kohaku_pair'],
           reports: [],
           updates: { version:'2.3.0', repository:'Yukiha0309/Kohaku-Moss', publisher:'Yukiha0309/Kohaku-Moss', previous:'' },
         },
@@ -167,6 +167,17 @@ async function probe() {
     await action('tab:base');
     change('loraplus_ratio', '2');
     check(form.opt_fuse === 'off', 'LoRA+ disables fusion');
+    change('optimizer', 'kohaku_pair');
+    check(form.loraplus_ratio === '1' && $('[data-k="loraplus_ratio"]').disabled, 'Pair guard');
+    check($('.workOptimizer').textContent.includes('Kohaku Pair · Demo'), 'Pair explanation');
+    check(form.lr === '0.0001', 'Pair must not change the learning rate');
+    await action('tab:memory');
+    check($('[data-k="step_sync"]').disabled && $('[data-k="opt_fuse"]').disabled, 'Pair sync');
+    await action('tab:base');
+    change('algorithm', 'dora');
+    check(form.optimizer === 'adamw' && !$('[data-k="optimizer"] option[value="kohaku_pair"]'), 'Pair only for LoRA');
+    change('algorithm', 'lora');
+    change('loraplus_ratio', '2');
     change('optimizer', 'muon');
     check(form.loraplus_ratio === '1' && $('[data-k="loraplus_ratio"]').disabled, 'Muon guard');
     await action('work:simple');

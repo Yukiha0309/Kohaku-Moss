@@ -186,7 +186,7 @@ const gpu = () => devices.find((x) => x.index === String(form.gpu_index)) || {};
 const model = () => String(gpu().name || '未检测到 NVIDIA 显卡').replace(/^NVIDIA (GeForce )?/, '');
 function nav() {
   const item = (k) => btn('nav:' + k, navs[k], k === 'setup' ? 'shield' : k, 'nav ' + (k === page ? 'chosen' : ''));
-  $('aside').innerHTML = `<div class="brand">${logo}<div><b>琥珀炉</b><span>KOHAKU MOSS</span></div></div>
+  $('aside').innerHTML = `<div class="brand">${logo}<div><b>琥珀炉</b><span>${optim.includes('kohaku_pair') ? 'PAIR DEMO 0.1' : 'KOHAKU MOSS'}</span></div></div>
  <div class="navlabel">工作空间</div>${item('home')}${env.installed ? item('train') + item('slider') + item('studio') + item('screen') + item('clock') : ''}
  <div class="navlabel">工具</div>${item('gauge')}${item('lab')}${env.installed ? item('disk') + item('shield') : ''}
  <div class="grow"></div>${env.setup === true ? item('setup') : ''}${item('gear')}<div class="foot"><div class="row"><i class="dot ${devices.length ? '' : 'dim'}"></i>${env.installed ? '训练环境已就绪' : env.setup ? '待安装环境' : '显卡测试'}<span class="grow"></span>v${esc(workVersion())}</div></div>`;
@@ -500,7 +500,12 @@ const directory = {
 function field(k, t, wide = false, placeholder = '') {
   let v = form[k] ?? (k === 'loraplus_ratio' ? '1' : ''),
     opts = choices[k];
-  if (k === 'optimizer') opts = Object.fromEntries(optim.map(name => [name, optimizerName(name)]));
+  if (k === 'optimizer')
+    opts = Object.fromEntries(
+      optim
+        .filter((name) => name !== 'kohaku_pair' || form.algorithm === 'lora')
+        .map((name) => [name, optimizerName(name)]),
+    );
   if (k === 'gpu_index') opts = Object.fromEntries(devices.map((g) => [g.index, g.index + '  ·  ' + g.name]));
   if (k === 'transformer') opts = { '': '自动选择', ...Object.fromEntries(models.map((m) => [m, m])) };
   if (k === 'target_area')

@@ -35,6 +35,7 @@ const optimizerGuide = {
   adamw8bit: '通过 bitsandbytes 压缩优化器状态。显存紧张时可以试，不会自动打开 INT8 矩阵计算。',
   adamw8bit_kernel: '训练器内置的 8 位更新内核。更换显卡或训练尺寸后，建议先做短训测试。',
   muon: '让适合的矩阵使用 Muon，其余参数走 AdamW。更新方式不同，需要单独试学习率。',
+  kohaku_pair: 'Demo 0.1.0 把 LoRA 的两个矩阵放在一起更新。还没证实优于 AdamW，少训时可能出现画风偏移和细节丢失。',
 };
 function optimizerName(key) {
   return (
@@ -44,6 +45,7 @@ function optimizerName(key) {
       adamw8bit: 'AdamW · 8 位',
       adamw8bit_kernel: 'AdamW · 8 位内核',
       muon: 'Muon',
+      kohaku_pair: 'Kohaku Pair · Demo',
     }[key] || key
   );
 }
@@ -169,6 +171,11 @@ function simpleTrain() {
   );
 }
 function optimizerHelp() {
+  if (form.optimizer === 'kohaku_pair') {
+    return `<section class="box pad workOptimizer"><div class="row">${icon('info')}<h2>Kohaku Pair · Demo</h2></div>
+      <p>${esc(optimizerGuide.kohaku_pair)}</p>
+      <p>仅支持标准 LoRA，使用逐步同步，优化器状态占用显存。请用新任务名，固定步数、学习率和采样种子，与 AdamW 对照。</p></section>`;
+  }
   const ratio = Number(form.loraplus_ratio || 1);
   const up = +form.lr * ratio;
   return `<section class="box pad workOptimizer"><div class="row">${icon('info')}<h2>优化器怎么选</h2></div>
@@ -179,6 +186,7 @@ function inactiveField(k) {
   const int8 = form.int8_compute === 'on',
     base = ['int8', 'auto'].includes(form.base_precision) && form.algorithm !== 'full';
   const adam = form.optimizer === 'adamw' && form.step_sync === 'step' && form.algorithm !== 'full';
+  if (k === 'step_sync' && form.optimizer === 'kohaku_pair') return '仅限逐步同步';
   if (k === 'int8_compute' && !base) return '需要 INT8 底模和适配器训练';
   if (k === 'int8_dgrad' && !int8) return 'INT8 矩阵计算已关闭';
   if (['cuda_rows', 'dx_kernel', 'fwd_kernel'].includes(k)) {
@@ -195,8 +203,13 @@ function inactiveField(k) {
 }
 function alignOptions(values) {
   const changed = [];
+  if (values.optimizer === 'kohaku_pair' && values.algorithm !== 'lora') {
+    values.optimizer = 'adamw';
+    changed.push('Kohaku Pair（改用 AdamW）');
+  }
   // Apply in dependency order. Do not silently modify the on-disk profile.
   for (const [k, v] of Object.entries({
+    step_sync: 'step',
     int8_compute: 'off',
     cuda_rows: 'off',
     dx_kernel: 'off',
@@ -209,6 +222,7 @@ function alignOptions(values) {
       values[k] = v;
       changed.push(
         {
+          step_sync: '延迟同步',
           int8_compute: 'INT8 计算',
           cuda_rows: '行量化',
           dx_kernel: '融合反向',

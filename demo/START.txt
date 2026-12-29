@@ -1,0 +1,14 @@
+Kohaku Pair Demo 0.1.0　|　仅适用于琥珀炉 2.3.0 Windows x64
+
+这是自愿参加的优化器试验。暂未证明优于 AdamW，少训可能出现画风偏移或细节丢失。
+请用新的训练任务名做对照，保留常用权重。第一次用琥珀炉请先安装 2.3.0 主包。
+
+1. 结束任务并关闭琥珀炉，把包含本说明的整个文件夹放到琥珀炉.exe 旁边。
+2. 双击「1-启用 Demo.cmd」，看到成功提示后再打开琥珀炉。
+3. 训练配置 → 专家模式 → 基本设置 → 训练类型选 LoRA → 优化器选 Kohaku Pair · Demo。
+4. 请先完成需要续训的 Pair 任务。升级或移除前退出琥珀炉，双击「2-移除 Demo.cmd」。
+
+请保留整个 Demo 文件夹。安装和移除均离线完成。不要手动复制 payload 里的文件。
+详细对照方法和已知问题见「使用说明.md」。
+发行页　https://github.com/Yukiha0309/Kohaku-Moss/releases/tag/kohaku-pair-demo-v0.1.0
+测试反馈　https://github.com/Yukiha0309/Kohaku-Moss/issues/new?template=kohaku-pair-demo.md

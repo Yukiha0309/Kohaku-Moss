@@ -6,6 +6,10 @@
 
 **[下载 Windows 主包 · 2.3.0](https://github.com/Yukiha0309/Kohaku-Moss/releases/download/kohaku-v2.3.0/Kohaku-Moss-2.3.0-Windows-x64.zip)**　·　[所有版本](https://github.com/Yukiha0309/Kohaku-Moss/releases)　·　[使用说明](launcher/README.md)　·　[更新与回滚](launcher/更新说明.md)
 
+> **自愿测试 · [Kohaku Pair Demo 0.1.0](https://github.com/Yukiha0309/Kohaku-Moss/releases/tag/kohaku-pair-demo-v0.1.0)**　适用于 Windows 主包 2.3.0 的标准 LoRA。可单独启用和移除，默认仍用 AdamW。暂未证实可以无损减少步数。[下载补丁](https://github.com/Yukiha0309/Kohaku-Moss/releases/download/kohaku-pair-demo-v0.1.0/Kohaku-Pair-Demo-0.1.0-for-2.3.0-Windows-x64.zip)　·　[反馈结果](https://github.com/Yukiha0309/Kohaku-Moss/issues/new?template=kohaku-pair-demo.md)
+>
+> 此分支包含 [Demo 代码与对照方法](demo/README.md)。只想使用稳定版，请回到 [main](https://github.com/Yukiha0309/Kohaku-Moss/tree/main)。
+
 ![琥珀炉新手模式，展示四种训练方案、训练量估算、GPU 驻留规划和出图间隔](launcher/assets/training.png)
 
 ## 我该下哪个文件？

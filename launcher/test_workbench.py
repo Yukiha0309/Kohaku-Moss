@@ -197,6 +197,45 @@ class Offline(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "LoRA"):
                 core.config({**self.v, "loraplus_ratio": "2", **bad})
 
+    def test_pair_is_opt_in_and_only_accepts_paired_lora(self):
+        self.assertIn("kohaku_pair", core.optimizer_choices())
+        self.assertNotIn("kohaku_pair", core.presets.OPTIMIZERS)
+        self.assertEqual(core.defaults()["optimizer"], "adamw")
+        v = dict(self.v, optimizer="kohaku_pair", memory="low")
+        cfg, _ = core.config(v)
+        self.assertEqual(cfg["OPTIMIZER"], "kohaku_pair.build")
+        self.assertEqual(cfg["MEMORY_OVERRIDES"]["optim_state"], "gpu")
+        self.assertIs(cfg["MEMORY_OVERRIDES"]["fused_step"], False)
+        self.assertEqual(cfg["MEMORY_OVERRIDES"]["stream"], "ring")
+        self.assertEqual(v["optimizer"], "kohaku_pair")
+        for bad in [
+            dict(algorithm="dora"),
+            dict(algorithm="full"),
+            dict(loraplus_ratio="2"),
+            dict(step_sync="deferred"),
+            dict(optimizer="kohaku_pair.build"),
+            dict(optimizer="untrusted.module"),
+            dict(opt_fuse="verified"),
+            dict(lr_control="feedback"),
+        ]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                core.config({**v, **bad})
+
+    def test_pair_profile_roundtrip_and_stable_fallback(self):
+        with patch.object(core, "PROFILE", self.dest / "profile.json"):
+            original = dict(self.v, optimizer="kohaku_pair")
+            core.save_profile(original)
+            saved = core.read(core.PROFILE)["form"]
+            self.assertEqual(saved["optimizer"], "adamw")
+            self.assertNotIn("pair_demo", core.defaults(saved))
+            self.assertEqual(original["optimizer"], "kohaku_pair")
+            self.assertEqual(core.settings()["optimizer"], "kohaku_pair")
+            with patch.object(core, "optimizer_choices", return_value=["adamw"]):
+                self.assertEqual(core.settings()["optimizer"], "adamw")
+            core.save_profile(dict(self.v, optimizer="muon"))
+            self.assertEqual(core.settings()["optimizer"], "muon")
+            self.assertNotIn("pair_demo", core.read(core.PROFILE)["form"])
+
     def test_compressed_optimizers_keep_gpu_ownership_with_ring(self):
         for opt in ("adamw8bit", "adamw8bit_kernel", "adamw16", "muon"):
             cfg, _ = core.config(dict(self.v, optimizer=opt, memory="low"))

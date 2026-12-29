@@ -26,6 +26,7 @@ from core import (
     history,
     measured,
     metrics,
+    optimizer_choices,
     peak,
     presets,
     read,
@@ -839,7 +840,7 @@ def main(req):
             form=settings(),
             runs=history(),
             paused=continuation.list_paused(STATE),
-            optimizers=presets.OPTIMIZERS,
+            optimizers=optimizer_choices(),
             packages=fingerprint(),
             reports=recent_reports(),
         )
