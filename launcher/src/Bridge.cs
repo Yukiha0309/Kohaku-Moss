@@ -128,7 +128,7 @@ partial class Window {
                     MaximizedBounds=Screen.FromControl(this).WorkingArea;
                     WindowState=WindowState==FormWindowState.Maximized?FormWindowState.Normal:FormWindowState.Maximized;return;
                 case "theme": BackColor=ColorTranslator.FromHtml(path=="dark"?"#19272c":"#e6eceb");break;
-                case "env":result=new {installed=Installed,root,version=Application.ProductVersion,hardware=await Hardware(),setup=SetupAvailable,broken=RuntimeBroken()};break;
+                case "env":result=new {installed=Installed,root,version=Application.ProductVersion,hardware=await Hardware(),setup=SetupAvailable,broken=RuntimeBroken(),watch=SetupAvailable&&File.Exists(BootstrapPython)&&File.Exists(Path.Combine(root,@"launcher\run_watch.py"))};break;
                 case "hardware": result=await Hardware();break;
                 case "browse":result=Picker.Choose(Handle,path);break;
                 case "open":
@@ -155,6 +155,7 @@ partial class Window {
                     if(act=="gpu")result=await Probe(id,Int(q,"gpu"));
                     else if(act=="formats")result=await Formats(id,Int(q,"gpu"));
                     else if(act=="setup"||act=="setupInspect")result=await SetupTask(id,q);
+                    else if(act=="watchRun"&&SetupAvailable&&File.Exists(BootstrapPython))result=await Engine(id,q,true);
                     else if((act=="workbenchInfo"||act=="workbenchNotice"||act=="workbenchUpdate")&&!Installed&&SetupAvailable)result=await Engine(id,q,true);
                     else if(Installed)result=await Engine(id,q);
                     else throw new Exception("请先打开「安装与修复」补齐训练环境。");

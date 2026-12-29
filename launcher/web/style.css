@@ -94,6 +94,8 @@ button:disabled {
   transform: none;
 }
 button:focus-visible,
+#runLog:focus-visible,
+#runOverview h2:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 2px;
@@ -404,6 +406,14 @@ main > article {
 .monitorSlot {
   display: contents;
 }
+#watchControls {
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+#watchControls b { color: var(--accent); }
+#watchControls .grow { flex-basis: 260px; }
+#watchInfo { display: block; margin-top: 3px; overflow-wrap: anywhere; }
 #runOverview,
 #work .job {
   font-variant-numeric: tabular-nums;

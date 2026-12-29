@@ -818,6 +818,10 @@ def main(req):
     if Path(sys.executable).resolve().is_relative_to(ROOT / ".km"):
         backend.training_python = lambda: Path(sys.executable)
     action = req["action"]
+    if action == "watchRun":
+        from run_watch import snapshot
+
+        return snapshot(req.get("path"))
     STATE.mkdir(exist_ok=True, parents=True)
     if action == "paused":
         return continuation.list_paused(STATE)
@@ -887,9 +891,14 @@ def main(req):
         except (OSError, ValueError, LookupError, ArithmeticError, TypeError):
             return dict(note="暂时不能计算，请检查 DiT 权重、显存和组批参数。")
     if action in ("detail", "sampleIndex", "sampleImages"):
-        p = Path(req["path"]).resolve()
-        if p not in folders():
-            raise ValueError("记录不存在。")
+        if action != "detail" and req.get("watch") is True:
+            from run_watch import validate
+
+            p, _ = validate(req["path"])
+        else:
+            p = Path(req["path"]).resolve()
+            if p not in folders():
+                raise ValueError("记录不存在。")
         if action == "sampleIndex":
             from sample_gallery import index
 

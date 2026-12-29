@@ -57,3 +57,5 @@ if($Recovery){$options+="/resource:$Recovery,Kohaku.Release"}
 if($QA){$options+='/define:QA'}
 & $compiler @options "$PSScriptRoot\*.cs"
 if ($LASTEXITCODE) {throw 'Launcher build failed'}
+# Load the two managed WebView2 assemblies from the app's private directory.
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'WebView.config') -Destination (Join-Path $OutputDir "$exe.config") -Force

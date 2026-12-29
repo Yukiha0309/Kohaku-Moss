@@ -187,13 +187,15 @@ const model = () => String(gpu().name || '未检测到 NVIDIA 显卡').replace(/
 function nav() {
   const item = (k) => btn('nav:' + k, navs[k], k === 'setup' ? 'shield' : k, 'nav ' + (k === page ? 'chosen' : ''));
   $('aside').innerHTML = `<div class="brand">${logo}<div><b>琥珀炉</b><span>KOHAKU MOSS</span></div></div>
- <div class="navlabel">工作空间</div>${item('home')}${env.installed ? item('train') + item('slider') + item('studio') + item('screen') + item('clock') : ''}
+ <div class="navlabel">工作空间</div>${item('home')}${env.installed ? item('train') + item('slider') + item('studio') + item('screen') + item('clock') : env.watch || env.setup ? item('screen') : ''}
  <div class="navlabel">工具</div>${item('gauge')}${item('lab')}${env.installed ? item('disk') + item('shield') : ''}
  <div class="grow"></div>${env.setup === true ? item('setup') : ''}${item('gear')}<div class="foot"><div class="row"><i class="dot ${devices.length ? '' : 'dim'}"></i>${env.installed ? '训练环境已就绪' : env.setup ? '待安装环境' : '显卡测试'}<span class="grow"></span>v${esc(workVersion())}</div></div>`;
 }
 function header() {
+  const pick = page === 'screen' || page === 'clock'
+    ? btn('watchPick', '选择训练目录', 'folder', 'btn', 'title="只读查看旧版训练，选择含 config.json 的任务输出目录"') : '';
   $('header').innerHTML =
-    `<h2 class="grow">${navs[page]}</h2><span id="workbenchBadge">${updateBadge()}</span>${page === 'train' ? viewSelector() : ''}<div class="tabs theme">${['sun', 'moon'].map((k, i) => btn('color:' + i, '', k, (theme === 'dark') === !!i ? 'active' : '', `title="${i ? '深色' : '浅色'}主题" aria-label="${i ? '深色' : '浅色'}主题"`)).join('')}</div>
+    `<h2 class="grow">${navs[page]}</h2><span id="workbenchBadge">${updateBadge()}</span>${pick}${page === 'train' ? viewSelector() : ''}<div class="tabs theme">${['sun', 'moon'].map((k, i) => btn('color:' + i, '', k, (theme === 'dark') === !!i ? 'active' : '', `title="${i ? '深色' : '浅色'}主题" aria-label="${i ? '深色' : '浅色'}主题"`)).join('')}</div>
  <div class="controls">${ib('mini', 'mini', '最小化')}${ib('max', 'max', '最大化 / 还原')}${ib('exit', 'exit', '关闭')}</div>`;
 }
 function hardware() {
@@ -213,7 +215,7 @@ function isTraining(t) {
   return t?.act === 'train' || t?.act === 'sliderTrain';
 }
 function canPause(t) {
-  return isTraining(t) && t.state === 'running' && t.stage === 'train' &&
+  return isTraining(t) && !t.external && t.state === 'running' && t.stage === 'train' &&
     t.canPause === true && !t.cancel && !t.pausing;
 }
 function trainingProgress(t) {
@@ -846,19 +848,149 @@ function monitorRecord() {
   const live = (job || latest)?.act === 'train' ? job || latest : null;
   return current || live;
 }
+// A second window can observe a run, but never owns its process or controls.
+const liveRecord = r => ['running', 'starting', 'stopping'].includes(r?.state);
+function readExternalRun(path) {
+  // The original 2.3.0 host exposes the embedded interpreter through setupInspect
+  // before installation. A workbench update does not replace that executable.
+  if (!env.installed && !env.watch && env.setup)
+    return rpc('setupInspect', { inspect: 'trainingRun', path });
+  return rpc('watchRun', { path });
+}
+let watchTimer, watchRevision = 0;
+function scheduleWatch() {
+  clearTimeout(watchTimer);
+  if (page === 'screen' && current?.external && current.follow && !document.hidden)
+    watchTimer = setTimeout(refreshWatch, 3000);
+}
+function rememberWatch(r) {
+  const known = runs.find(item => item.path === r.path);
+  if (known) Object.assign(known, { state: r.state, step: r.step, updated: r.updated });
+}
+async function refreshWatch() {
+  const record = current;
+  if (page !== 'screen' || !record?.external || releaseState.installed) return;
+  clearTimeout(watchTimer);
+  const revision = ++watchRevision;
+  const refresh = $('#watchControls [data-a="watchRefresh"]');
+  if (refresh) refresh.disabled = true;
+  try {
+    const data = await readExternalRun(record.path);
+    if (revision !== watchRevision || record !== current || page !== 'screen') return;
+    current = data;
+    rememberWatch(data);
+    refreshMonitor();
+  } catch (e) {
+    if (revision !== watchRevision || record !== current || page !== 'screen') return;
+    // A temporarily locked log must not discard the last good progress or jump the page.
+    setLabel($('#watchInfo'), '暂时无法读取，保留上次进度。' + e.message);
+    updatePanel($('#watchState'), pill('等待重试', 'warn'));
+    updatePanel($('#runETA'), '');
+  } finally {
+    if (revision === watchRevision) {
+      if (refresh) refresh.disabled = false;
+      scheduleWatch();
+    }
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearTimeout(watchTimer);
+  else if (page === 'screen' && current?.external && current.follow) refreshWatch();
+});
+async function openRecord(item, manual = false) {
+  const path = item.path;
+  if (job?.act === 'train' && path === job.path) {
+    current = null;
+  } else {
+    const revision = ++watchRevision;
+    clearTimeout(watchTimer);
+    try {
+      const data = manual || liveRecord(item) ? await readExternalRun(path) : await rpc('detail', { path });
+      if (revision !== watchRevision) return false;
+      current = data;
+      if (data.external) rememberWatch(data);
+    } catch (e) {
+      if (revision !== watchRevision) return false;
+      scheduleWatch();
+      throw e;
+    }
+  }
+  if (album?.path === path) {
+    album.follow = true;
+    album.compare = false;
+    album.offset = 0;
+    album.selected = album.index?.rounds?.[0]?.step ?? null;
+  }
+  return true;
+}
+function watchControls() {
+  return `<div id="watchControls" class="spread wrap">
+    <div class="grow"><b>只读监控</b><small id="watchInfo"></small></div>
+    <div class="row">${ib('watchRefresh', 'refresh', '立即刷新')}${btn('openRun', '输出目录', 'folder', 'link')}${btn('watchClose', '结束查看')}</div></div>`;
+}
+function watchStatus(r) {
+  const stage = { validate: '校验', cache_latents: '缓存图像', cache_text: '缓存文本', train: '训练', export: '导出' }[r.stage];
+  const state = r.stale ? '等待新记录' : r.state === 'unknown' ? '状态未上报' :
+    r.state === 'running' && stage ? stage + '中' : stateNames[r.state];
+  updatePanel($('#watchState'), pill(state, r.stale ? 'warn' : r.state === 'failed' ? 'fail' : ''));
+  const label = r.follow ? '每 3 秒刷新，暂停和停止请回原窗口。' : '已停止自动刷新。';
+  setLabel($('#watchInfo'), '记录更新于 ' + day(r.updated * 1000) + ' · ' + label);
+}
+function onLiveMonitor() {
+  return page === 'screen' && job?.act === 'train' && !current;
+}
+let releaseLogAnchor;
+function showTrainingLog() {
+  // The banner always refers to the running job, even over a history record.
+  if (!onLiveMonitor()) {
+    current = null;
+    go('screen');
+  }
+  releaseLogAnchor?.();
+  const main = $('main'), article = $('main > article');
+  const panel = $('#runLogPanel'), log = $('#runLog');
+  panel.open = true;
+  log.scrollTop = log.scrollHeight;
+  log.focus({ preventScroll: true });
+  // A resumed job can receive its first gallery, charts and log together.
+  // Follow layout changes only until the reader scrolls away or leaves the log.
+  const previousAnchor = main.style.overflowAnchor;
+  main.style.overflowAnchor = 'none';
+  let top = 0;
+  const align = () => {
+    const end = main.scrollHeight - main.clientHeight;
+    // A smaller page clamps scrollTop. Anything higher is the reader leaving.
+    if (main.scrollTop < Math.min(top, end) - 2) return unpin();
+    main.scrollTop = end;
+    top = main.scrollTop;
+  };
+  const observer = new ResizeObserver(align);
+  const unpin = () => {
+    observer.disconnect();
+    main.style.overflowAnchor = previousAnchor;
+    log.removeEventListener('blur', unpin);
+    releaseLogAnchor = null;
+  };
+  releaseLogAnchor = unpin;
+  align();
+  observer.observe(article);
+  observer.observe(main);
+  log.addEventListener('blur', unpin);
+}
 function monitor() {
   const r = monitorRecord();
-  const paused = r && r === job ? '' : pausedPanel('train');
+  const paused = r?.external || (r && r === job) ? '' : pausedPanel('train');
   if (!r)
     return (
       paused + hw() +
-      (paused ? '' : `<div class="box">${empty('暂无监控任务', '开始训练或从运行记录中选择一条任务。', btn('nav:clock', '运行记录', 'clock'))}</div>`)
+      (paused ? '' : `<div class="box">${empty('暂无监控任务', '旧版训练可以直接选择任务输出目录，里面应有 config.json。', env.installed ? btn('nav:clock', '运行记录', 'clock') : '')}</div>`)
     );
   const active = r === job;
   const past = !active && job?.act === 'train';
   return (
     paused +
-    `<div id="runOverview" class="box pad vstack"><div class="spread wrap"><h2 class="cut">${past ? '历史记录 · ' : ''}${esc(r.name)}</h2>${active ? pill(trainingProgress(r)) : stateTag(r.state)}</div>
+    `<div id="runOverview" class="box pad vstack"><div class="spread wrap"><h2 class="cut" tabindex="-1">${past && !r.external ? '历史记录 · ' : ''}${esc(r.name)}</h2>${active ? pill(trainingProgress(r)) : r.external ? '<span id="watchState"></span>' : stateTag(r.state)}</div>
+ ${r.external ? watchControls() : ''}
  <div><div class="spread"><small id="runStep"></small><b id="runPercent"></b></div>${track(0)}</div>
  <div id="runStats" class="grid cols4"></div><div id="runETA" class="monitorSlot"></div></div>
  <div id="runPhotos" class="monitorSlot"></div>
@@ -867,14 +999,17 @@ function monitor() {
  <div class="box pad"><h2>训练损失</h2><div class="monitorSlot" id="runLoss"></div></div>
  <div id="runRuntime" class="monitorSlot"></div>
  <div id="runTimes" class="monitorSlot"></div>${
-   !active && r.path
+   !active && !r.external && r.path
      ? `<div class="box pad"><div class="spread"><h2>产物与检查点</h2>${btn('openRun', '输出目录', 'folder')}</div>
  <p>${esc(r.exports?.join('　') || '暂无最终导出文件')}</p>
  <div class="row top wrap">${r.samples?.length || r.guide?.stamp ? btn('guide:photos', '查看采样图', 'studio') : ''}
  ${r.checkpoints?.length ? `<select class="grow" id="ckpt">${r.checkpoints.map((p, i) => `<option value="${i}">${esc(p.split(/[\\/]/).at(-1))}</option>`).join('')}</select>${btn('inherit', '继承权重到新任务', 'plus')}` : ''}</div></div>`
      : ''
  }
- <details class="box pad" ${active ? 'open' : ''}><summary>任务日志</summary><pre id="runLog"></pre></details>`
+ <details id="runLogPanel" class="box pad" ${active || r.external ? 'open' : ''}><summary>任务日志</summary>
+   <pre id="runLog" tabindex="0" aria-label="任务日志"></pre>
+   ${active ? `<div class="row top">${btn('openTaskLog', '打开日志目录', 'folder', 'link')}<span class="grow"></span>${btn('nav:screen', '返回概览', 'screen', 'link')}</div>` : ''}
+ </details>`
   );
 }
 
@@ -901,6 +1036,11 @@ function refreshMonitor(reset = false) {
   if (!r || !overview) return;
   const active = r === job, m = r.last || {}, step = m.step ?? r.resumeStep ?? 0;
   const percent = pct(step, r.steps);
+  const following = active || (r.external && r.follow && !r.stale);
+  if (r.external) {
+    watchStatus(r);
+    $('#runMemory').hidden = ![m.vram_device, r.devicePeak, r.peak, r.reserved].some(Number.isFinite);
+  }
   if (active) setLabel(overview.querySelector('.pill'), trainingProgress(r));
   setLabel($('#runStep'), `Step ${step} / ${r.steps}`);
   setLabel($('#runPercent'), fmt(percent, 1) + '%');
@@ -908,15 +1048,16 @@ function refreshMonitor(reset = false) {
   updatePanel($('#runStats'),
     stat('最新 Loss', fmt(m.loss, 5)) + stat('训练吞吐', fmt(m.tokens_per_s, 0), 'tok/s') +
     stat('单步用时', fmt(m.step_time), '秒') + stat('学习率', m.lr == null ? '—' : m.lr.toExponential(2)));
-  updatePanel($('#runPhotos'), sampleHost(r, active));
-  updatePanel($('#runETA'), active ? estimateLine(r) : '');
-  sampleMount(r, active, reset);
+  const gallery = r.external && !env.installed ? note('当前仅查看训练记录。采样图可在输出目录的 samples 文件夹查看。') : sampleHost(r, following);
+  updatePanel($('#runPhotos'), gallery);
+  updatePanel($('#runETA'), following ? estimateLine(r) : '');
+  sampleMount(r, following, reset);
   updatePanel($('#runUsage'), guideRunSummary(r, active));
-  updatePanel($('#runMemory'), vram(m) + `<div class="grid cols3 top">${
+  updatePanel($('#runMemory'), vram(m) + (r.external ? '<small>显存峰值按最近最多 800 条指标统计</small>' : '') + `<div class="grid cols3 top">${
     stat('全卡最高采样占用', fmt(r.devicePeak), 'GiB') + stat('训练进程分配峰值', fmt(r.peak), 'GiB') +
     stat('训练进程预留峰值', fmt(r.reserved), 'GiB')}</div>`);
   // Curve points are appended only once per reported step.
-  const plot = $('#runLoss'), count = String(r.curve?.length || 0);
+  const plot = $('#runLoss'), count = [r.curve?.length || 0, step, m.loss].join('/');
   if (plot.dataset.points !== count) {
     updatePanel(plot, chart(r.curve));
     plot.dataset.points = count;
@@ -924,7 +1065,8 @@ function refreshMonitor(reset = false) {
   updatePanel($('#runRuntime'), r.runtime ? `<div class="box pad">${runtimeView(r.runtime)}</div>` : '');
   updatePanel($('#runTimes'), stageTimes(r, active));
 
-  const pre = $('#runLog'), log = r.log || '等待日志';
+  if (active) $('#runLogPanel [data-a="openTaskLog"]').disabled = !(r.path || r.folder);
+  const pre = $('#runLog'), log = r.log || (active ? '等待训练器输出日志…' : '暂无日志');
   if (pre.textContent !== log) {
     const y = pre.scrollTop;
     const follow = pre.scrollHeight - pre.clientHeight - y <= 2;
@@ -988,6 +1130,7 @@ const views = {
   gear: settings,
 };
 function draw(reset = false) {
+  releaseLogAnchor?.();
   const main = $('main'), y = main.scrollTop;
   const keepHistory = !reset && page === 'screen' && $('.runtimeReport details')?.open;
   const keepSlots = !reset && page === 'screen' && $('.kgRunRow details')?.open;
@@ -1004,13 +1147,16 @@ function draw(reset = false) {
   if (page === 'setup' && typeof setupMount === 'function') setupMount(reset);
 }
 function go(k) {
+  watchRevision++;
+  clearTimeout(watchTimer);
   if (k === 'setup' && env.setup !== true) k = 'home';
   if (k === 'studio') loadScan();
   page = k;
   nav();
   header();
-  if (job) updateStatus();
+  updateStatus();
   draw(true);
+  scheduleWatch();
   if (k === 'train') loadModels();
   if (k === 'slider') sliderLoad();
 }
@@ -1024,12 +1170,12 @@ function updateStatus() {
   const status = trainingProgress(job);
   // Keep the spinner and controls mounted across timer ticks, even during
   // a press. Only the navigation link and the task type change the layout.
-  const link = job.act === 'train' ? btn('nav:screen', '监控', '', 'link')
+  const link = job.act === 'train' && !onLiveMonitor() ? btn('nav:screen', '返回监控', '', 'link')
     : job.act === 'sliderTrain' && page !== 'slider' ? btn('nav:slider', '查看进度', '', 'link')
     : job.act === 'setup' && page !== 'setup' ? btn('nav:setup', '查看进度', '', 'link') : '';
   updatePanel(work, `<div class="spread job">
     <div class="row grow"><div class="spin"></div><b class="cut"></b><span class="cut"></span></div>
-    ${link}${btn('taskLog', '日志', '', 'link')}
+    ${link}${btn('taskLog', '查看日志', '', 'link')}
     ${isTraining(job) ? btn('pause', '暂停', 'pause') : ''}
     ${btn('cancel', job.act === 'setup' ? '取消' : '停止', 'stop', 'danger')}</div>`);
   const bar = work.firstElementChild, label = bar.querySelector('b.cut'), timer = bar.querySelector('span.cut');
@@ -1274,9 +1420,15 @@ async function action(a, el) {
       bridge.postMessage({ action: k });
       break;
     case 'nav':
+      if (v === 'screen' && (onLiveMonitor() ||
+          (page === 'screen' && current?.external && job?.act !== 'train'))) {
+        $('main').scrollTop = 0;
+        $('#runOverview h2').focus({ preventScroll: true });
+        return;
+      }
       if (v === 'screen' && job?.act === 'train') current = null;
-      if (v === 'screen' && !current && !job && runs[0])
-        current = await rpc('detail', { path: runs[0].path });
+      if (v === 'screen' && !current && !job && runs[0] &&
+          !await openRecord(runs.find(liveRecord) || runs[0])) return;
       go(v);
       break;
     case 'color':
@@ -1296,8 +1448,12 @@ async function action(a, el) {
     case 'start':
       await start(v);
       break;
+    case 'openTaskLog':
+      if (onLiveMonitor() && (job.path || job.folder)) await rpc('open', { path: job.path || job.folder });
+      break;
     case 'taskLog':
       if (!job) return;
+      if (job.act === 'train') return showTrainingLog();
       await ask(
         trainingProgress(job),
         (job.log || '等待日志输出') + (job.folder ? '\n\n' + job.folder : ''),
@@ -1373,19 +1529,20 @@ async function action(a, el) {
         }[k],
       });
       break;
-    case 'detail': {
-      const path = runs[+v].path;
-      const record = await rpc('detail', { path });
-      current = job?.act === 'train' && path === job.path ? null : record;
-      if (album?.path === path) {
-        album.follow = true;
-        album.compare = false;
-        album.offset = 0;
-        album.selected = album.index?.rounds?.[0]?.step ?? null;
-      }
-      go('screen');
+    case 'watchPick': {
+      const path = await rpc('browse', { path: form.output || '' });
+      if (path && await openRecord({ path }, true)) go('screen');
       break;
     }
+    case 'watchRefresh':
+      return refreshWatch();
+    case 'watchClose':
+      current = null;
+      go(job?.act === 'train' || !env.installed ? 'screen' : 'clock');
+      break;
+    case 'detail':
+      if (await openRecord(runs[+v])) go('screen');
+      break;
     case 'refresh':
       runs = await rpc('history');
       try { await refreshPaused(); } catch (e) { toast('读取暂停记录失败。' + e.message); }

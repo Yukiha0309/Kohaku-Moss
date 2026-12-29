@@ -12,8 +12,8 @@ using Dict=System.Collections.Generic.Dictionary<string,object>;
 
 [assembly:AssemblyTitle("琥珀炉 · Kohaku Moss")]
 [assembly:AssemblyProduct("Kohaku Moss")]
-[assembly:AssemblyVersion("2.3.0.0")]
-[assembly:AssemblyFileVersion("2.3.0.0")]
+[assembly:AssemblyVersion("2.3.1.0")]
+[assembly:AssemblyFileVersion("2.3.1.0")]
 
 static partial class Program {
     public static string Root=AppDomain.CurrentDomain.BaseDirectory;
@@ -38,17 +38,35 @@ static partial class Program {
             if(repair)RepairAtStartup();
             else SyncContent(false);
             Launch();
-        } catch(Exception ex){Report(ex,"启动失败，请完整解压到可写目录。若程序文件受损，可按住 Shift 启动并修复。");}
+        } catch(Exception ex){Report(ex,"启动失败，请完整解压到本机可写目录。");}
     }
     public static void Report(Exception ex,string msg){
+        var reason=ex;
+        string codes="";
+        bool location=false;
+        for(var e=ex;e!=null;e=e.InnerException){
+            codes+="\n"+e.GetType().Name+"  0x"+e.HResult.ToString("X8");
+            if(e.HResult==unchecked((int)0x80131515))location=true;
+            if(e is FileNotFoundException || e is FileLoadException ||
+               e is BadImageFormatException || e is DllNotFoundException)reason=e;
+        }
+        if(location)
+            msg="系统限制了组件加载。请确认来自可信发布包，并将 "+Path.GetFileName(Application.ExecutablePath)+".config 放在启动器旁，再重新打开。";
+        else if(reason is FileLoadException || reason is FileNotFoundException ||
+                reason is BadImageFormatException || reason is DllNotFoundException)
+            msg+="\n请检查 launcher\\bin 下的 x64 组件是否齐全且来自同一版本。完整包可按住 Shift 启动修复。";
+        string detail=msg+"\n"+reason.Message+"\n"+codes;
 #if QA
         var dir=Environment.GetEnvironmentVariable("KM_QA");
-        if(!string.IsNullOrEmpty(dir)){File.AppendAllText(Path.Combine(dir,"qa.error"),ex.ToString());return;}
+        if(!string.IsNullOrEmpty(dir)){File.AppendAllText(Path.Combine(dir,"qa.error"),detail+"\n"+ex);return;}
 #endif
-        MessageBox.Show(msg+"\n"+ex.Message,"Kohaku Moss");
+        MessageBox.Show(detail,"Kohaku Moss",MessageBoxButtons.OK,MessageBoxIcon.Error);
     }
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-    static void Launch(){Application.Run(new Window());}
+    static void Launch(){
+        CoreWebView2Environment.SetLoaderDllFolderPath(Bin);
+        Application.Run(new Window());
+    }
 }
 
 partial class Window:Form {
@@ -110,7 +128,6 @@ partial class Window:Form {
     async void Initialize(object sender,EventArgs args) {
         try{
             int round=2; DwmSetWindowAttribute(Handle,33,ref round,4);
-            CoreWebView2Environment.SetLoaderDllFolderPath(bin);
             if (!await BrowserReady()) { Close(); return; }
             var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(data,"WebView"));
             await web.EnsureCoreWebView2Async(env);
@@ -131,7 +148,7 @@ partial class Window:Form {
 #if QA
             await Checks();
 #endif
-        }catch(Exception ex){Program.Report(ex,"请确认已完整解压，并安装 Microsoft Edge WebView2 Runtime。");Close();}
+        }catch(Exception ex){Program.Report(ex,"WebView2 窗口初始化失败。");Close();}
     }
     void Reply(int id,object result=null,string error=null,object update=null){
         if(!IsDisposed&&web.CoreWebView2!=null)web.CoreWebView2.PostWebMessageAsJson(Json().Serialize(new {id,result,error,update}));

@@ -138,7 +138,7 @@ partial class Window {
     async Task<bool> BrowserReady(){
         bool ready;
         try{ready=!String.IsNullOrEmpty(CoreWebView2Environment.GetAvailableBrowserVersionString());}
-        catch(Exception){ready=false;}
+        catch(WebView2RuntimeNotFoundException){ready=false;}
         if(ready)return true;
         if(MessageBox.Show("缺少 Microsoft Edge WebView2，是否下载并打开微软安装向导？安装完成后重新打开琥珀炉即可。","琥珀炉",MessageBoxButtons.YesNo,MessageBoxIcon.Information)!=DialogResult.Yes)
             return false;

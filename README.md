@@ -4,9 +4,11 @@
 
 **项目维护**　[Yukiha0309](https://github.com/Yukiha0309)　 ·　 **AI 辅助开发**　OpenAI [ChatGPT](https://chatgpt.com/) 与 [Codex](https://openai.com/codex/)
 
-**[下载 Windows 主包 · 2.3.0](https://github.com/Yukiha0309/Kohaku-Moss/releases/download/kohaku-v2.3.0/Kohaku-Moss-2.3.0-Windows-x64.zip)**　·　[所有版本](https://github.com/Yukiha0309/Kohaku-Moss/releases)　·　[使用说明](launcher/README.md)　·　[更新与回滚](launcher/更新说明.md)
+**[工作台 2.3.1 · 更新说明](https://github.com/Yukiha0309/Kohaku-Moss/releases/tag/kohaku-v2.3.1)**　·　[首次安装 Windows 主包](https://github.com/Yukiha0309/Kohaku-Moss/releases/download/kohaku-v2.3.0/Kohaku-Moss-2.3.0-Windows-x64.zip)　·　[使用说明](launcher/README.md)　·　[更新与回滚](launcher/更新说明.md)
 
-> **自愿测试 · [Kohaku Pair Demo 0.1.0](https://github.com/Yukiha0309/Kohaku-Moss/releases/tag/kohaku-pair-demo-v0.1.0)**　适用于 Windows 主包 2.3.0 的标准 LoRA。可单独启用和移除，默认仍用 AdamW。暂未证实可以无损减少步数。[下载补丁](https://github.com/Yukiha0309/Kohaku-Moss/releases/download/kohaku-pair-demo-v0.1.0/Kohaku-Pair-Demo-0.1.0-for-2.3.0-Windows-x64.zip)　·　[反馈结果](https://github.com/Yukiha0309/Kohaku-Moss/issues/new?template=kohaku-pair-demo.md)
+已有 2.3.0 的用户请在任务结束后打开「启动器设置 → 版本更新 → 检查更新 → 一键更新」，然后重启。无需重新下载主包。2.3.1 新增「实时监控 → 选择训练目录」，可只读查看旧窗口启动的任务，暂停和停止仍由原窗口操作。
+
+> **[Kohaku Pair Demo 0.1.0](https://github.com/Yukiha0309/Kohaku-Moss/releases/tag/kohaku-pair-demo-v0.1.0) 仅适配 2.3.0**。已启用的用户请先完成需要续训的 Pair 任务，关闭启动器并运行补丁里的 `2-移除 Demo.cmd`，再更新工作台。实验结果尚未证实可以无损减少步数。[反馈结果](https://github.com/Yukiha0309/Kohaku-Moss/issues/new?template=kohaku-pair-demo.md)
 
 ![琥珀炉新手模式，展示四种训练方案、训练量估算、GPU 驻留规划和出图间隔](launcher/assets/training.png)
 
@@ -14,9 +16,10 @@
 
 | 你的情况 | 下载和操作 |
 | --- | --- |
-| 第一次用，电脑能联网 | 下载 [Windows 主包，约 301 MB](https://github.com/Yukiha0309/Kohaku-Moss/releases/download/kohaku-v2.3.0/Kohaku-Moss-2.3.0-Windows-x64.zip)。解压后双击 **琥珀炉.exe**，按提示补齐 PyTorch。 |
+| 第一次用，电脑能联网 | 下载 [2.3.0 Windows 主包，约 301 MB](https://github.com/Yukiha0309/Kohaku-Moss/releases/download/kohaku-v2.3.0/Kohaku-Moss-2.3.0-Windows-x64.zip)。完整解压后双击 **琥珀炉.exe**，在「启动器设置」更新至 2.3.1，再按需安装训练环境。 |
 | 想提前备好 CUDA 13.0 训练依赖 | 下载主包和 [PyTorch 补充包，约 1.99 GB](https://github.com/Yukiha0309/Kohaku-Moss/releases/download/kohaku-v2.3.0/Kohaku-Moss-2.3.0-Offline-PyTorch-cu130-x64.zip)。两个 ZIP 解压到同一个位置，合并成一个 `Kohaku-Moss-2.3.0` 文件夹。 |
 | 已经安装了工作台 | 打开「启动器设置 → 版本更新」，点击「检查更新」，有新版时确认安装并重启。 |
+| 窗口启动时报 WebView2 加载错误 0x80131515 | 确认来自可信发布包并已完整解压到本机。[下载 WebView2.config](https://github.com/Yukiha0309/Kohaku-Moss/releases/download/kohaku-v2.3.1/WebView2.config)，另存为 `琥珀炉.exe.config`，放在 `琥珀炉.exe` 旁边后重试。已有同名配置先备份。 |
 
 [下载 SHA-256 校验值](https://github.com/Yukiha0309/Kohaku-Moss/releases/download/kohaku-v2.3.0/SHA256SUMS.txt)。GitHub 的 **Source code** 是给开发者的源码，日常使用请下载上表里的 ZIP。
 

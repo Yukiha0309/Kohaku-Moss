@@ -1,6 +1,6 @@
 'use strict';
 const releaseState = {
-  version: '2.3.0',
+  version: '2.3.1',
   repository: '',
   draft: '',
   previous: '',

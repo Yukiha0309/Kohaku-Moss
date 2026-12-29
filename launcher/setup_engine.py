@@ -687,6 +687,13 @@ def main():
     runner = None
     try:
         req = json.loads(sys.stdin.buffer.readline().decode("utf-8-sig"))
+        if req.get("action") == "watchRun" or (
+            req.get("action") == "setupInspect" and req.get("inspect") == "trainingRun"
+        ):
+            from run_watch import snapshot
+
+            send(result=snapshot(req.get("path")))
+            return 0
         if req.get("action") in ("workbenchInfo", "workbenchNotice", "workbenchUpdate"):
             send(result=update_request(req))
             return 0

@@ -1,6 +1,7 @@
 """Offline contract tests for the embedded bootstrap worker."""
 
 import hashlib
+import io
 import json
 import tempfile
 from pathlib import Path
@@ -29,6 +30,28 @@ class InstallerTests(TestCase):
         self.addCleanup(with_vars.stop)
         self.req = dict(action="setup", job="d" * 32)
         self.base = root / "models"
+
+    def test_read_only_run_on_original_230_and_new_host(self):
+        root = self.base / "旧窗口"
+        root.mkdir(parents=True)
+        (root / "config.json").write_text('{"STEPS":1000}')
+        (root / "desktop_status.json").write_text('{"state":"running","stage":"train"}')
+        (root / "metrics.jsonl").write_text('{"step":32,"loss":0.2}')
+        for req in (
+            dict(action="setupInspect", inspect="trainingRun"),
+            dict(action="watchRun"),
+        ):
+            req["path"] = str(root)
+            data = io.BytesIO(json.dumps(req).encode())
+            with mock.patch.object(s.sys, "stdin", buffer=data), mock.patch.object(
+                s, "send"
+            ) as sent, mock.patch.object(s, "Installer") as installer:
+                self.assertEqual(s.main(), 0)
+            result = sent.call_args.kwargs["result"]
+            self.assertTrue(result["external"] and result["follow"])
+            self.assertEqual(result["step"], 32)
+            installer.assert_not_called()
+            self.assertFalse(s.STATE.exists())
 
     def test_catalog(self):
         for tag in ("cu126", "cu130"):

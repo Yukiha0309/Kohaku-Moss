@@ -46,6 +46,7 @@ BACKEND = (
     "updates",
     "desktop_gpu",
     "training_eta",
+    "run_watch",
     "guidance",
     "exposure",
     "sample_gallery",
@@ -165,6 +166,7 @@ def upstream_files():
 
 def collect():
     files = {name: (ROOT / name).read_bytes() for name in COMMON}
+    files[EXE + ".config"] = (ROOT / "launcher/src/WebView.config").read_bytes()
     # The distribution follows updates.PUBLISHER, never the builder's personal settings.
     files["使用说明.md"] = (ROOT / "launcher/README.md").read_bytes()
     files["更新说明.md"] = (ROOT / "launcher/更新说明.md").read_bytes()
@@ -335,6 +337,7 @@ def build(stage=None, github=False, addon=False):
             for name, path in packages.items():
                 shutil.copyfile(path, stage / name)
             shutil.copyfile(folder / "KohakuTest.exe", stage / "KohakuTest.exe")
+            shutil.copyfile(folder / "KohakuTest.exe.config", stage / "KohakuTest.exe.config")
             print("Test area", stage, flush=True)
             return
         release_archive(folder, "Complete-Windows-x64", files, packages)

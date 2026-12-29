@@ -19,8 +19,18 @@ function stub() {
   window.chrome ??= {};
   window.chrome.webview = {
     addEventListener(_, fn) { this.receive = fn; },
-    postMessage({ id, action }) {
+    postMessage({ id, action, path, watch, inspect }) {
+      if (action === 'open') window.openedFolder = path;
+      if (action === 'sampleIndex' && watch) window.readGallery = path;
+      if (action === 'watchRun' || (action === 'setupInspect' && inspect === 'trainingRun')) {
+        window.watchRoute = action;
+        const data = { id, result: window.watchData, error: window.watchError };
+        if (window.deferRead) window.finishRead = () => this.receive({ data });
+        else queueMicrotask(() => this.receive({ data }));
+        return;
+      }
       const result = {
+        browse: window.chosenRun,
         theme: true, env: { installed: true, hardware: [] },
         boot: { form: {}, runs: [], packages: {}, optimizers: [], reports: [] },
         sampleIndex: window.fixtureAlbum || { rounds: [], count: 0 },
@@ -115,6 +125,36 @@ async function probe() {
     check($('.runtimeReport details').open && !pre.closest('details').open, 'disclosure reset');
     $('#kgViewer').close();
     check(main.scrollWidth <= main.clientWidth + 1, 'horizontal overflow');
+    // The live banner should not navigate to the page we are already on.
+    const banner = key => $('#work [data-a="' + key + '"]');
+    check(!banner('nav:screen'), 'duplicate monitor shortcut on live monitor');
+    const stay = () => {
+      check(article === $('main > article') && thumb.isConnected && pre.isConnected,
+        'monitor navigation remounted the gallery or log');
+      check(gpu.open && $('.runtimeReport details').open, 'monitor disclosures lost');
+    };
+    check(!pre.closest('details').open, 'fixture needs a collapsed log');
+    main.scrollTop = 0;
+    banner('taskLog').click();
+    check(pre.closest('details').open && !$('dialog').open, 'log shortcut did not expand live log');
+    check(main.scrollTop > 0 && pre.getBoundingClientRect().bottom <= main.getBoundingClientRect().bottom + 1,
+      'task log was not brought into view');
+    check(pre.scrollHeight - pre.clientHeight - pre.scrollTop <= 2, 'latest lines not shown');
+    tick(503, 311, { ...run, log: log + '\ncurrent line' });
+    check(pre.textContent.endsWith('current line'), 'task log is a stale snapshot');
+    stay();
+    $('#runLogPanel [data-a="nav:screen"]').click();
+    check(main.scrollTop === 0, 'return to overview');
+    stay();
+    main.scrollTop = 110;
+    $('aside [data-a="nav:screen"]').click();
+    check(main.scrollTop === 0, 'sidebar monitor should return to overview');
+    stay();
+    go('clock');
+    check(banner('nav:screen') && banner('taskLog'), 'missing shortcuts on other pages');
+    banner('nav:screen').click();
+    check(page === 'screen' && !banner('nav:screen') && $('#runStep').textContent.includes('311'),
+      'cannot get to active training');
     job.pausing = true;
     updateStatus();
     check($('#work [data-a="pause"]').disabled && $('#work [data-a="cancel"]').disabled, 'pause');
@@ -124,6 +164,12 @@ async function probe() {
     tick(504, 320);
     check(history.isConnected && history.textContent.includes('History') &&
       history.textContent.includes('Step 50 / 50'), 'live job replaced history');
+    check(banner('nav:screen'), 'no route from history to the active job');
+    banner('taskLog').click();
+    check(!current && $('#runLog').textContent === job.log && $('main').scrollTop > 0 &&
+      $('#runStep').textContent.includes('320'), 'opened history log instead of current job');
+    current = { name: 'History', state: 'completed', steps: 50, path: 'history', last: { step: 50 } };
+    go('screen');
     job = null;
     updateStatus();
     draw();
@@ -131,6 +177,94 @@ async function probe() {
     current = null;
     draw();
     check(main.textContent.includes('暂无监控任务'), 'empty monitor');
+    job = { act: 'train', state: 'running', name: 'Resumed', steps: 1220,
+      resumeId: 'saved', resumeStep: 804, progress: '从暂停进度继续训练', curve: [], log: '' };
+    go('screen');
+    const resumed = $('#runOverview');
+    banner('taskLog').click();
+    check(!banner('nav:screen') && $('#runLog').textContent.includes('等待') && main.scrollTop > 0 &&
+      $('#runStep').textContent.includes('804'), 'resume log before first step');
+    check(banner('taskLog').textContent === '查看日志' && $('[data-a="openTaskLog"]').disabled,
+      'resume should wait for a valid log folder');
+    tick(1, 805, { log, runPath: 'resume', guide: run.guide, runtime: run.runtime });
+    await new Promise(resolve => setTimeout(resolve, 70));
+    const resumedLog = $('#runLog');
+    check(resumed.isConnected && resumedLog.textContent === log && !$('[data-a="openTaskLog"]').disabled,
+      'resume log lost output');
+    check(resumedLog.getBoundingClientRect().bottom <= main.getBoundingClientRect().bottom + 1,
+      'loading metrics pushed the resumed log off screen');
+    check(resumedLog.scrollHeight - resumedLog.clientHeight - resumedLog.scrollTop <= 2,
+      'resume did not follow the latest lines');
+    main.scrollTop = 0;
+    await new Promise(resolve => setTimeout(resolve, 40));
+    tick(2, 806, { log: 'short line', runPath: 'resume' });
+    await new Promise(resolve => setTimeout(resolve, 40));
+    check(main.scrollTop === 0, 'follow pulled the reader back to the log');
+    $('[data-a="openTaskLog"]').click();
+    check(window.openedFolder === 'resume', 'log directory must belong to the active run');
+    job = { act: 'smoke', progress: '测试', log: 'non-training log' };
+    go('clock');
+    banner('taskLog').click();
+    check(page === 'clock' && $('dialog').open && $('dialog').textContent.includes('non-training log'),
+      'unrelated tasks lost their log dialog');
+    $('dialog').close();
+    // Read-only records must not borrow the session controls or replace the
+    // owner on a late response from a directory that has since been closed.
+    job = latest = current = null;
+    window.fixtureAlbum = { rounds: [], count: 0 };
+    window.watchData = {
+      external: true, act: 'train', stage: 'train', state: 'running', path: 'legacy-run',
+      name: 'Legacy', step: 804, steps: 1220, last: { step: 804, loss: 0.23 },
+      curve: [[800, 0.1], [804, 0.23]], updated: Date.now()/1000, follow: true,
+      log: 'from old window', guide: { sampling: { every: 300, prompts: 1 } },
+      eta: { remaining: 820 }, canPause: true,
+    };
+    runs = [{ name: 'Newer', path: 'other', state: 'completed' }, { ...window.watchData }];
+    await action('nav:screen');
+    const watched = $('#runOverview');
+    check(!job && current?.external && current.path === 'legacy-run' && window.readGallery === 'legacy-run',
+      'old active run not selected before newer history');
+    check($('#runStep').textContent.includes('804') && $('#runETA').textContent.includes('预计') &&
+      $('#watchInfo').textContent.includes('原窗口') && !canStopTask(current) && !canPause(current) &&
+      !$('[data-a="pause"], [data-a="cancel"], [data-a="inherit"]'), 'observer controls');
+    check(!$('main').scrollLeft && $('main').scrollWidth <= $('main').clientWidth, 'watch width');
+    $('#runLogPanel').open = false;
+    window.watchError = 'fixture busy';
+    await refreshWatch();
+    check($('#watchInfo').textContent.includes('fixture busy') && $('#runStep').textContent.includes('804') &&
+      !$('#runETA').textContent, 'temporary read error lost last good data');
+    window.watchError = '';
+    window.watchData = { ...window.watchData, step: 814, last: { step: 814, loss: 0.2 },
+      curve: [[804, 0.23], [814, 0.2]], log: 'step 814', stale: true };
+    await refreshWatch();
+    check(watched === $('#runOverview') && !$('#runLogPanel').open && $('#runLog').textContent === 'step 814' &&
+      $('#runLoss').textContent.includes('814') && $('#watchState').textContent.includes('等待') &&
+      !$('#runETA').textContent, 'poll lost reader state, stalled or fixed-size chart');
+    window.watchData = { ...window.watchData, step: 1220, last: { step: 1220 },
+      state: 'completed', follow: false, stale: false };
+    await refreshWatch();
+    check($('#watchState').textContent === '已完成' && !$('#runETA').textContent &&
+      runs[1].state === 'completed', 'completion not reflected');
+    window.deferRead = true;
+    const late = refreshWatch();
+    await action('watchClose');
+    window.finishRead();
+    await late;
+    check(current === null && page === 'clock' && !job, 'late read reopened closed monitor');
+    window.deferRead = false;
+    window.chosenRun = 'legacy-run';
+    env = { installed: false, setup: true };
+    go('screen');
+    check(!!$('aside [data-a="nav:screen"]') && !!$('header [data-a="watchPick"]'), 'no lightweight monitor');
+    await action('watchPick');
+    check(window.watchRoute === 'setupInspect', '2.3.0 bootstrap must use its read-only inspection endpoint');
+    check(current?.path === 'legacy-run' && !$('#kgGallery') && $('#runPhotos').textContent.includes('samples'),
+      'view without training environment');
+    env.watch = true;
+    await refreshWatch();
+    check(window.watchRoute === 'watchRun', 'new host read-only route');
+    await action('watchClose');
+    check(current === null && !job && page === 'screen', 'closing watch changed training');
     report.ok = true;
   } catch (e) {
     report.error = String(e);

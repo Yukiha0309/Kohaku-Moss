@@ -2,10 +2,10 @@
 
 import json
 import re
-import stat
 from pathlib import Path
 
 from core import read, tail
+from run_watch import _files_stamp
 
 GIB = 2**30
 MIB = 2**20
@@ -168,55 +168,6 @@ def _memory_fields(text):
         if "stream" in fields or "defaults hidden" in plan:
             return fields.get("stream", "off"), _integer(fields.get("stream_resident"))
     return None
-
-
-def _plain_dir(path):
-    info = path.lstat()
-    return stat.S_ISDIR(info.st_mode) and not (
-        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
-    )
-
-
-def _revision(file):
-    try:
-        meta = file.lstat()
-        return f"{meta.st_size}.{meta.st_mtime_ns}"
-    except OSError:
-        return "-"
-
-
-def _files_stamp(folder):
-    """A cheap hint for refreshing an open gallery as the trainer writes a round."""
-    try:
-        root = folder / "samples"
-        if not _plain_dir(root):
-            return ""
-        latest = max(
-            (
-                p
-                for p in root.glob("step_*")
-                if re.fullmatch(r"step_[0-9]{1,12}", p.name)
-            ),
-            key=lambda p: int(p.name[5:]),
-            default=None,
-        )
-        revision = _revision(root)
-        if not latest or not _plain_dir(latest):
-            return revision
-        # settings, sheet and the overall grid can finish after the numbered
-        # images. Overwriting grid.png need not change its directory timestamp.
-        return ".".join(
-            (
-                revision,
-                latest.name,
-                _revision(latest),
-                _revision(latest / "settings.json"),
-                _revision(latest / "sheet.png"),
-                _revision(root / "grid.png"),
-            )
-        )
-    except OSError:
-        return ""
 
 
 def _checkpoint(folder):

@@ -68,7 +68,7 @@ async function sampleScan(a) {
   }
   a.busy = true;
   try {
-    const index = await rpc('sampleIndex', { path: a.path });
+    const index = await rpc('sampleIndex', { path: a.path, watch: !!a.job?.external });
     if (a !== album) return;
     a.index = index;
     a.error = '';
@@ -305,7 +305,7 @@ async function readThumbs(a, files) {
     const args = common
       ? { step: files[0].step, names: files.map((f) => f.name) }
       : { strip: files.map(({ step, name }) => ({ step, name })) };
-    const results = await rpc('sampleImages', { path: a.path, ...args });
+    const results = await rpc('sampleImages', { path: a.path, watch: !!a.job?.external, ...args });
     for (const group of common ? [results] : results) {
       for (const f of group.images) imageStore(a, imageId({ ...f, step: group.step }), f.src);
     }
@@ -406,6 +406,7 @@ async function showViewer(a, files, cursor) {
     if (!a.cache.has(id)) {
       const data = await rpc('sampleImages', {
         path: a.path,
+        watch: !!a.job?.external,
         step: f.step,
         names: [f.name],
         large: true,
